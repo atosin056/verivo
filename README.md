@@ -5,485 +5,338 @@
 </p>
 
 <p align="center">
-  A portable skill verification and escrow platform for Lagos' informal skilled-trades market.
+  An AI-assisted skill verification and worker-reputation platform for Nigeria's informal skilled-trades market.
+</p>
+
+<p align="center">
+  <a href="https://verivo-tau.vercel.app">Live application</a>
+  ·
+  <a href="https://github.com/atosin056/verivo">Source code</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
   <img src="https://img.shields.io/badge/Backend-Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/API-Express-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
   <img src="https://img.shields.io/badge/Database-MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/AI-Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini" />
-  <img src="https://img.shields.io/badge/RAG-Pinecone-000000?style=for-the-badge" alt="Pinecone" />
+  <img src="https://img.shields.io/badge/AI-Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Google Gemini" />
+  <img src="https://img.shields.io/badge/Vector%20Database-Pinecone-000000?style=for-the-badge" alt="Pinecone" />
 </p>
 
 ---
 
-## The Problem
+## The problem
 
-In Lagos' informal skilled-trades market, one question often stands between an employer and an artisan:
+In Nigeria's informal skilled-trades market, hiring often depends on referrals, word-of-mouth and claims that are difficult to verify.
 
-> **"Can I trust this person to actually do the job?"**
+Employers need a better way to assess the people they hire. Skilled workers, meanwhile, need a way to demonstrate what they know and build a reputation that can travel with them.
 
-Hiring often depends on word-of-mouth, personal recommendations, or unverified claims of experience.
-
-At the same time, skilled workers face the opposite problem:
-
-> **"How do I prove that I'm actually good at what I do?"**
-
-Verivo is built to solve both sides of that problem.
-
----
+Verivo is an attempt to close that trust gap.
 
 ## What is Verivo?
 
-**Verivo** is a platform where informal skilled workers can prove their expertise through a diagnostic verification process involving:
+Verivo connects skilled workers with employers through a verification and hiring workflow.
 
-- 🧠 **Knowledge assessment**
-- 🎙️ **Voice-based AI interaction**
-- 🛠️ **Proof of work**
-- 📊 **Iṣẹ́ Score**
-- 🪪 **Portable, replayable credentials**
+Workers create profiles describing their trade, experience, tools and specialities. They can then complete an AI-assisted diagnostic interview designed to assess practical, trade-specific knowledge. Their results contribute to an **Iṣẹ́ Score**, a reputation signal that combines demonstrated knowledge with feedback from completed work.
 
-Employers can then discover verified workers, compare their credentials and Iṣẹ́ Scores, post jobs, and hire with greater confidence.
+Employers can browse workers, inspect candidate profiles, post jobs, review matches and assign workers.
 
-Payments are protected through **per-job escrow**, helping reduce payment risk for both sides.
+The product is built around one idea:
 
-> **Verivo turns trust from something you assume into something you can verify.**
+> Trust should be supported by evidence, not just assumed.
+
+## How it works
+
+### 1. Worker onboarding
+
+Workers create a profile with information such as:
+
+- Trade and specialities
+- Work history and experience
+- Tools used in their trade
+- References and background information
+- Languages and personal work stories
+
+### 2. AI-assisted skill verification
+
+A worker receives a diagnostic question based on their trade and a selected category. The question-generation pipeline retrieves relevant material from Verivo's knowledge base before asking Gemini to generate a question and reference answer.
+
+Workers can respond by recording an audio answer. The audio is transcribed and submitted for evaluation.
+
+### 3. Iṣẹ́ Score
+
+The interview is graded against reference key points. The resulting knowledge score is combined with the worker's record of completed-job ratings to calculate an Iṣẹ́ Score.
+
+### 4. Employer discovery and job workflow
+
+Employers can create accounts, browse worker candidates and profiles, prepare job descriptions, post jobs, review offers and assign workers. The application also contains wallet, billing and dispute-centre experiences.
 
 ---
 
-## How It Works
+## The verification engine
+
+Verivo uses retrieval-augmented generation (RAG) to ground diagnostic questions in trade-specific material.
+
+At a high level, the pipeline works like this:
 
 ```text
-                         ┌──────────────────┐
-                         │      WORKER      │
-                         └────────┬─────────┘
-                                  │
-                                  ▼
-                     ┌────────────────────────┐
-                     │   SKILL VERIFICATION  │
-                     └───────────┬────────────┘
-                                 │
-                ┌────────────────┼────────────────┐
-                ▼                ▼                ▼
-          ┌───────────┐    ┌───────────┐    ┌────────────┐
-          │ Knowledge │    │   Voice   │    │ Proof of   │
-          │ Assessment│    │ Diagnostic│    │    Work    │
-          └─────┬─────┘    └─────┬─────┘    └──────┬─────┘
-                │                │                  │
-                └────────────────┼──────────────────┘
-                                 ▼
-                         ┌────────────────┐
-                         │  IṢẸ́ SCORE    │
-                         └───────┬────────┘
-                                 │
-                                 ▼
-                     ┌──────────────────────┐
-                     │ PORTABLE CREDENTIAL  │
-                     └──────────┬───────────┘
-                                │
-                                ▼
-                         VERIFIED WORKER
-                                │
-                                ▼
-                    ┌──────────────────────┐
-                    │      EMPLOYER        │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                           POST JOB
-                               │
-                               ▼
-                      FIND VERIFIED WORKERS
-                               │
-                               ▼
-                         SEND OFFER
-                               │
-                               ▼
-                        FUND ESCROW
-                               │
-                               ▼
-                          WORK DONE
-                               │
-                               ▼
-                      CONFIRM COMPLETION
-                               │
-                               ▼
-                       RELEASE PAYMENT
+Trade + diagnostic category
+          |
+          v
+   Retrieval query builder
+          |
+          v
+  Gemini text embedding
+          |
+          v
+       Pinecone
+   /       |        \
+Synthetic  NBTE      O*NET
+   \       |        /
+          |
+          v
+  Retrieved knowledge
+          |
+          v
+     Google Gemini
+          |
+          v
+ Diagnostic question
+ + reference answer
 ```
 
----
+The current retrieval service queries three knowledge sources in parallel:
 
-## 🧠 AI-Powered Verification
+- Synthetic trade-specific material
+- NBTE material
+- O*NET material
 
-Verivo uses **RAG + Gemini** to make skill verification more meaningful than a generic AI conversation.
+The retrieved chunks are passed into the question-generation prompt. This gives the model relevant context for producing a diagnostic question instead of relying only on its general training.
 
-A worker's trade-specific knowledge is grounded against a curated knowledge base.
+### Voice response and grading
+
+The worker's recorded answer is transcribed with Gemini. The grading service compares the response with the reference key points and returns:
+
+- Points covered
+- Points missed
+- A score from 0 to 100
+- A short explanation of the result
+
+The grading prompt is designed to recognise technically valid explanations even when a worker uses informal wording or Nigerian Pidgin.
+
+## Understanding the Iṣẹ́ Score
+
+The Iṣẹ́ Score combines two signals:
+
+- **Knowledge (K):** the worker's score from the diagnostic interview.
+- **Trust (T):** the average rating from completed jobs, scaled from the 1–5 rating range to 0–100.
+
+The knowledge weight changes as the worker completes more jobs:
 
 ```text
-Knowledge Base
-      │
-      ▼
-   Embeddings
-      │
-      ▼
-   Pinecone
-      │
-      │  relevant context
-      ▼
-    Gemini
-      │
-      ▼
-Diagnostic Question
-      │
-      ▼
-Worker Answer
-      │
-      ▼
-Retrieve relevant context
-      │
-      ▼
-    Gemini
-      │
-      ▼
-Next Question / Assessment
+alpha = max(0.30, 1 - jobsCompleted / 20)
+
+Iṣẹ́ Score = alpha * K + (1 - alpha) * T
 ```
 
-Instead of simply asking:
+This gives knowledge more influence when a worker is new, while allowing real-world job history to contribute more as the worker builds a track record. The knowledge weight has a 30% floor.
 
-> "Are you good at repairing phones?"
-
-Verivo can evaluate whether a worker **actually understands the trade** through contextual diagnostic questions.
+When a worker has no completed-job ratings yet, the current implementation uses a neutral trust value of 50 rather than treating the absence of ratings as a zero.
 
 ---
 
-## 📊 Iṣẹ́ Score
+## Employer workflow
 
-The **Iṣẹ́ Score** is Verivo's core trust signal.
+The employer-facing application includes:
 
-It combines:
+- Employer registration and login
+- Employer dashboard
+- Candidate discovery and worker profiles
+- AI-assisted job-description rewriting
+- Job posting and job listing
+- Worker assignment
+- Offer status updates
+- Employer billing and wallet interfaces
+- Job-state updates and worker ratings
 
-**Knowledge** — how well the worker performs during verification.
+The job-description assistant rewrites a client's raw request into a concise, technician-facing description. Its prompt instructs the model to preserve the details supplied by the client and avoid inventing a price, root cause or timeline.
 
-**Trust** — what the worker demonstrates through completed jobs and work history.
+## Architecture
 
-The weighting can evolve as a worker builds experience:
+Verivo is organised as a React frontend communicating with a Node.js and Express API.
 
 ```text
-New Worker
-    │
-    ├── Knowledge carries more weight
-    │
-    ▼
-First Jobs
-    │
-    ├── Real-world performance begins contributing
-    │
-    ▼
-Completed Jobs
-    │
-    ├── Trust becomes increasingly important
-    │
-    ▼
-Established Worker
-    │
-    └── Strong verified reputation
+                 React + Vite
+                      |
+                   Axios
+                      |
+                   REST API
+                      |
+               Node.js + Express
+                      |
+        +-------------+--------------+
+        |             |              |
+       MySQL        Gemini        Pinecone
+        |             |              |
+        |       Embeddings,          |
+        |       transcription,       |
+        |       question generation, |
+        |       grading              |
+        |                            |
+        +--------- Iṣẹ́ Score -------+
 ```
 
-This means a new worker can prove their ability without already having years of platform history, while experienced workers can build a stronger reputation through successful jobs.
+### Backend organisation
+
+- `controllers/` — HTTP request handlers
+- `services/` — business logic, AI workflows, retrieval, scoring and job operations
+- `middleware/` — request authentication
+- `db/` — MySQL connection pool
+- `knowledge/` — source material and prepared knowledge chunks for retrieval
+
+### Frontend organisation
+
+- `pages/` — worker and employer application screens
+- `components/` — reusable interface components
+- `hooks/` — shared React hooks
+- `UserDataContext.js` — user and employer application context
+- `api.js` — Axios client and API configuration
 
 ---
 
-## 💰 Escrow Payments
+## Tech stack
 
-Trust shouldn't stop at hiring.
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, Vite |
+| Routing | React Router |
+| HTTP client | Axios |
+| Backend | Node.js, Express 5 |
+| Database | MySQL with mysql2 |
+| Authentication | JSON Web Tokens |
+| AI integration | Google Gemini API |
+| Embeddings | Gemini Embedding |
+| Vector search | Pinecone |
+| Styling | CSS, Bootstrap |
+| Deployment | Vercel (frontend), Render (backend) |
 
-Verivo uses job-based escrow to protect the payment process.
+---
 
-```text
-EMPLOYER
-   │
-   │ Fund job
-   ▼
-┌──────────────┐
-│    ESCROW    │
-└──────┬───────┘
-       │
-       │ Worker completes job
-       ▼
-┌──────────────┐
-│   CONFIRM    │
-│  COMPLETION  │
-└──────┬───────┘
-       │
-       ▼
-┌──────────────┐
-│   RELEASE    │
-│   PAYMENT    │
-└──────┬───────┘
-       │
-       ▼
-    WORKER
+## Getting started
+
+### Prerequisites
+
+- Node.js and npm
+- A MySQL database
+- A Google Gemini API key
+- A Pinecone API key and an index configured for Verivo's embedding dimensions
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/atosin056/verivo.git
+cd verivo
 ```
 
-Workers get confidence that funded jobs have money secured.
-
-Employers get confidence that funds are released according to the agreed completion flow.
-
----
-
-## 🔄 The Verivo Flywheel
-
-```text
-       VERIFY
-          │
-          ▼
-      GET SCORED
-          │
-          ▼
-       GET HIRED
-          │
-          ▼
-     COMPLETE JOB
-          │
-          ▼
-    BUILD HISTORY
-          │
-          ▼
-     BUILD TRUST
-          │
-          ▼
-    MORE OPPORTUNITIES
-          │
-          └───────────↺
-```
-
-The more successful work a skilled worker completes, the stronger their portable reputation becomes.
-
----
-
-# 🏗️ Architecture
-
-```text
-                         ┌─────────────────┐
-                         │     React       │
-                         │    Frontend     │
-                         └────────┬────────┘
-                                  │
-                              REST API
-                                  │
-                                  ▼
-                         ┌─────────────────┐
-                         │    Node.js      │
-                         │    Express      │
-                         └───────┬─────────┘
-                                 │
-               ┌─────────────────┼─────────────────┐
-               │                 │                 │
-               ▼                 ▼                 ▼
-          ┌─────────┐      ┌───────────┐     ┌──────────┐
-          │  MySQL  │      │  Gemini   │     │ Pinecone │
-          │   DB    │      │    AI     │     │   RAG    │
-          └─────────┘      └─────┬─────┘     └────┬─────┘
-                                 │                │
-                                 └───────┬────────┘
-                                         ▼
-                              Diagnostic Engine
-                                         │
-                                         ▼
-                                  Iṣẹ́ Score
-```
-
----
-
-# 🛠️ Tech Stack
-
-| Layer          | Technology                      |
-| -------------- | ------------------------------- |
-| Frontend       | React                           |
-| Backend        | Node.js + Express               |
-| Database       | MySQL                           |
-| AI / LLM       | Google Gemini                   |
-| RAG            | Pinecone                        |
-| Authentication | JWT                             |
-| API            | REST                            |
-| Styling        | CSS / Bootstrap                 |
-| Voice          | Speech-to-Text + Text-to-Speech |
-| Deployment     | Render / Vercel                 |
-
----
-
-# ✨ Core Features
-
-### Worker Verification
-
-Workers go through a structured verification process designed around their specific trade.
-
-### AI Diagnostic Interview
-
-Gemini generates relevant questions using retrieved trade knowledge instead of relying solely on generic model knowledge.
-
-### RAG Knowledge Base
-
-Pinecone retrieves relevant information from Verivo's trade-specific knowledge base before the AI makes its next decision.
-
-### Iṣẹ́ Score
-
-A single trust signal combining verified knowledge and real-world work history.
-
-### Portable Credentials
-
-Workers can build a reputation that isn't dependent solely on word-of-mouth.
-
-### Employer Job Marketplace
-
-Employers can post jobs and discover verified candidates.
-
-### Candidate Matching
-
-Workers can be ranked according to relevance and Iṣẹ́ Score.
-
-### Escrow Payments
-
-Job funds are secured before work is completed and released through the agreed completion flow.
-
----
-
-# 📁 Project Structure
-
-```text
-verivo/
-│
-├── backend/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── services/
-│   │   ├── ai/
-│   │   ├── rag/
-│   │   ├── scoring/
-│   │   └── payments/
-│   ├── utils/
-│   ├── app.js
-│   └── package.json
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   └── ...
-│   └── package.json
-│
-└── README.md
-```
-
----
-
-# 🚀 Getting Started
-
-## Backend
+### 2. Configure the backend
 
 ```bash
 cd backend
-
 npm install
-
-cp .env.example .env
-
-npm run dev
 ```
 
-## Frontend
-
-```bash
-cd frontend
-
-npm install
-
-npm run dev
-```
-
----
-
-# 🔐 Environment Variables
-
-Example:
+Create a `.env` file in the `backend/` directory:
 
 ```env
 PORT=5000
 
-DATABASE_URL=
+DB_HOST=localhost
+DB_USER=your_mysql_user
+DB_PASSWORD=your_mysql_password
+DB_NAME=verivo
 
-JWT_SECRET=
+JWT_SECRET=replace_with_a_long_random_secret
 
-GEMINI_API_KEY=
-
-PINECONE_API_KEY=
-PINECONE_INDEX=
+GEMINI_API_KEY=your_gemini_api_key
+PINECONE_API_KEY=your_pinecone_api_key
 ```
 
-Add your speech and payment provider credentials if those services are enabled in your deployment.
+The Pinecone index name is currently configured as `verivo` in the backend source.
+
+Start the API:
+
+```bash
+npm start
+```
+
+### 3. Configure the frontend
+
+In a separate terminal:
+
+```bash
+cd frontend
+npm install
+```
+
+Create a `.env` file in the `frontend/` directory:
+
+```env
+VITE_BASE_URL=http://localhost:5000
+```
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+The frontend will print its local development URL in the terminal.
 
 ---
 
-# 🧪 API
+## API routes
 
-Example endpoint structure:
+The following routes are registered by the current Express application.
 
-| Method | Endpoint                  | Description              |
-| ------ | ------------------------- | ------------------------ |
-| POST   | `/api/auth/register`      | Register user            |
-| POST   | `/api/auth/login`         | Authenticate user        |
-| GET    | `/api/workers/me`         | Get worker profile       |
-| POST   | `/api/diagnostic/start`   | Start skill verification |
-| POST   | `/api/diagnostic/answer`  | Submit diagnostic answer |
-| GET    | `/api/workers/:id/score`  | Get Iṣẹ́ Score            |
-| POST   | `/api/jobs`               | Create job               |
-| GET    | `/api/jobs/:id/matches`   | Find matching workers    |
-| POST   | `/api/offers`             | Send job offer           |
-| POST   | `/api/escrow`             | Fund job escrow          |
-| POST   | `/api/escrow/:id/confirm` | Confirm job completion   |
+| Method | Route | Purpose |
+| --- | --- | --- |
+| POST | `/otp/generate` | Generate an OTP |
+| POST | `/otp/verify` | Verify an OTP and complete login verification |
+| POST | `/api/verifyuser` | Verify a worker's phone number |
+| POST | `/api/createuser` | Create a worker profile |
+| POST | `/api/createemployer` | Create an employer account |
+| GET | `/api/me` | Fetch the authenticated account |
+| GET | `/api/employer/me` | Fetch the authenticated employer |
+| POST | `/api/uploadchunks` | Embed and upload knowledge chunks |
+| POST | `/api/generateqa` | Generate a trade diagnostic question |
+| POST | `/api/transcribe` | Transcribe a recorded answer |
+| POST | `/api/calculatescore` | Grade an interview and update the Iṣẹ́ Score |
+| POST | `/api/employer/topup` | Update an employer balance |
+| POST | `/api/employer/jobs/parse` | Rewrite a raw job request |
+| POST | `/api/employer/jobs/post` | Create a job |
+| GET | `/api/employer/jobs/fetch` | Fetch an employer's jobs |
+| GET | `/api/employer/candidates/fetch` | Fetch worker candidates |
+| GET | `/api/employer/candidates/data` | Fetch a candidate profile |
+| POST | `/api/employer/jobs/assign` | Assign a worker to a job |
+| POST | `/api/fetchoffers` | Fetch a worker's offers |
+| PATCH | `/api/offers/:id` | Update an offer status |
+| PATCH | `/api/employer/jobs/:id/state` | Update a job state |
+
+---
+
+## Current implementation notes
+
+Verivo is an evolving product prototype. The worker verification, AI question-generation, transcription, grading, scoring and employer job-management flows are represented in the backend source.
+
+Some wallet, billing, ledger, payment and dispute-centre experiences in the frontend are currently prototype or simulated experiences. They should not be interpreted as confirmation that a live payment processor, automated escrow settlement or AI dispute-arbitration service is fully integrated.
+
+The knowledge files currently include a phone-repair corpus. The retrieval pipeline is structured around trade and category metadata, but broader trade coverage depends on adding and indexing the corresponding knowledge material.
 
 ---
 
-# 🎯 Vision
+## Vision
 
-Verivo isn't just another job marketplace.
-
-The goal is to build a **trust infrastructure for informal skilled work**.
-
-A world where:
-
-```text
-Good at your trade?
-       ↓
-Prove it.
-       ↓
-Build your score.
-       ↓
-Build your reputation.
-       ↓
-Get better opportunities.
-```
-
-And for employers:
-
-```text
-Need skilled labour?
-       ↓
-Don't rely only on word-of-mouth.
-       ↓
-Find verified workers.
-       ↓
-See their track record.
-       ↓
-Hire with confidence.
-```
-
----
+Verivo aims to become trust infrastructure for informal skilled work: a way for workers to demonstrate what they know, build a portable record of completed work and access better opportunities, while giving employers stronger evidence when deciding who to hire.
 
 <p align="center">
   <strong>Verivo — Trust, verified.</strong>
